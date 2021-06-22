@@ -1,0 +1,57 @@
+Akasha allows the incorporation of additional Web specification into the output. Web specification development is relatively formalised as is the layout of the specification documents. WebTack (Akasha's support tooling), scans the specification document and extracts the WebIDL from the specification using a number of heuristics. It will then optionally process the WebIDL to get all the new types defined by the specification and scan the [MDN](https://developer.mozilla.org/en-US/docs/Web) website and attempt to incorporate documentation from that website for all the types declared in the specification.
+
+The tooling that does this is a CLI application that can be run from the command line such as:
+
+    $ java -jar target/akasha_webtack_cli/akasha-webtack-cli-X-all.jar -d data add https://www.w3.org/TR/webgpu/ 
+
+This must be run after the tool is built and `X` is the version of the tooling that has been built. This particular invocation will store the output in the data directory and will scan the [https://www.w3.org/TR/webgpu/](https://www.w3.org/TR/webgpu/) for the WebIDL to incorporate. This command has default values for other parameters or uses heuristics to derive them (i.e. the source name will be `webgpu` in this case but it could be explicitly specified by passing the `--name webgpu` argument.
+
+It is sometimes easier to run this tooling from within the IntelliJ IDE which has predefined "Run Configuration". This can be edited to add the specific specification url via:
+
+![](https://github.com/akasha/akasha/raw/master/docs/img/IntelliJAddSource.png)
+
+When running the CLI tool or the IDE Run configuration you will get output not too dissimilar to:
+
+```
+Adding source named 'webgpu' with url https://www.w3.org/TR/webgpu/
+Source named 'webgpu' extracted from url https://www.w3.org/TR/webgpu/ exported WebIDL to file /a/directory/akasha/data/idl/webgpu.webidl
+Adding doc source named 'GPUPresentationConfiguration'
+Adding doc source named 'GPUVertexState'
+Adding doc source named 'GPUBindGroupEntry'
+...
+Adding doc source named 'GPUQueue'
+Adding doc source named 'GPUCompilationInfo'
+Adding doc source named 'GPUTextureView'
+Fetch of documentation of 96 type(s) starting at 1624326095046.
+```
+
+The next step is to check that the specification does not conflict with other specifications (which specs occasionally do) and that the specs does not use features unsupported by WebTack (which is rarer but still possible). To do this you run run the "Run - j2cl_complete" from within IntelliJ IDEA IDE or run the buildr command `bundle exec buildr data:run_j2cl_complete_pipeline`. If this command completes without errors then the specification requires no additional work to incorporate.
+
+However, sometimes it is desirable to annotate the WebIDL to improve the usability of the generated artefacts. This is done by adding additional processing stages into `data/pipelines/base.json`. In the case of WebGPU, it seems reasonable to locate all of the generate artefacts in a separate java package. In which case, the addition of a stage like:
+
+```
+...
+    },
+    {
+      "name": "AddExtendedAttribute",
+      "description": "Package up the WebGPU specific spec into a separate package",
+      "sourceSelector": "name=webgpu",
+      "config": {
+        "namePattern": "^.*$",
+        "extendedAttribute": "JavaSubPackage=gpu"
+      }
+    },
+    {
+...
+```
+
+The WebGPU specification also results in synthetic union types. To ensure that these are placed in the "correct" package you will need to explicitly list the types in the `data/pipelines/types.mapping`. This is a relatively rare occurrence but may be needed from time to time. 
+
+```
+...
+GPUDeviceLostReasonOrUndefinedUnion=.gpu.GPUDeviceLostReasonOrUndefinedUnion
+GPULoadOpOrFloatUnion=.gpu.GPULoadOpOrFloatUnion
+GPULoadOpOrGPUColorUnion=.gpu.GPULoadOpOrGPUColorUnion
+GPULoadOpOrGPUStencilValueUnion=.gpu.GPULoadOpOrGPUStencilValueUnion
+...
+```
