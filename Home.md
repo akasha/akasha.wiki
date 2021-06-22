@@ -12,5 +12,5 @@ Akasha uses Buildr, a reasonable esoteric build system that uses technologies un
 
 Akasha allows the addition of new Web APIs to be generated outputs. This section contains references on how to do this.
 
-* [Add New Specifications](AddSource)
+* [Add New Specifications](Add New Web Specification)
 
