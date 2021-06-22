@@ -55,3 +55,7 @@ GPULoadOpOrGPUColorUnion=.gpu.GPULoadOpOrGPUColorUnion
 GPULoadOpOrGPUStencilValueUnion=.gpu.GPULoadOpOrGPUStencilValueUnion
 ...
 ```
+
+It is also possible that a particular specifications usability can be improved by adding additional typing (i.e. explicitly creating enums or "const enums" for collections of values). WebGPU is one such API but that will be left as an exercise for the reader. Unfortunately the transformers in the pipeline stage are not documented and it may be necessary to consult the underlying source for a particular transformer.
+
+Once all the modifications have been made it is useful to compare the new version of the source with the old version of the source. To do this you can run the buildr command `bundle exec buildr source:commit TEST=no GWT=no` and then changing into the directory `target/remote_repository` and inspecting the previous commit. This prior commit will contain all the differences introduced by this change.
