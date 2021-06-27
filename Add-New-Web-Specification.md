@@ -82,6 +82,44 @@ This particular web specification is experimental and in developer trial mode an
     },...
 ```
 
+In the case of WebGPU, there are a number of developer affordances that can be added that will greatly improve the usability of the API. Akasha has already defined a synthetic enum type named `RenderContextType` that enables auto-completion and documentation when creating contexts using the `HTMLCanvasElement.getContext(...)` method and the `RenderingContext` provided by the `HTML Living Standard` specification does not yet include the WebGPU rendering context.
+
+To fix the first we modify the patch that adds `RenderContextType` in `data/idl/whatwg_html_patch.webidl` as
+
+```
+...
+enum RenderContextType {
+  ...
+  /**
+   * The context type designates a {@link GPUPresentationContext}, a WebGPU rendering context.
+   * This context is only available on browsers that implement WebGPU specification.
+   */
+  "gpupresent",
+  ...
+};
+
+[MarkerType]
+typedef ( CanvasRenderingContext2D or ImageBitmapRenderingContext or WebGLRenderingContext or WebGL2RenderingContext or GPUPresentationContext ) RenderingContext;
+...
+```
+
+There is also a need to remove the `RenderingContext` type defined by the specification by adding a transform stage into `data/pipelines/base.json` that looks like:
+
+```
+...
+    {
+      "name": "RemoveElement",
+      "description": "Patched in whatwg_html_patch to add the GPU rendering context",
+      "sourceSelector": "name=whatwg_html",
+      "config": {
+        "expectedRemoveCount": 1,
+        "namePattern": "^RenderingContext$",
+        "type": ["typedef"]
+      }
+    },
+...
+```
+
 It is also possible that a particular specifications usability can be improved by adding additional typing (i.e. explicitly creating enums or "const enums" for collections of values). WebGPU is one such API but that will be left as an exercise for the reader. Unfortunately the transformers in the pipeline stage are not documented and it may be necessary to consult the underlying source for a particular transformer.
 
 Once all the modifications have been made it is useful to compare the new version of the source with the old version of the source. To do this you can run the buildr command `bundle exec buildr source:commit TEST=no GWT=no` and then changing into the directory `target/remote_repository` and inspecting the previous commit. This prior commit will contain all the differences introduced by this change.
