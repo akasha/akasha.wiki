@@ -79,7 +79,8 @@ This particular web specification is experimental and in developer trial mode an
         "memberNamePattern": "^gpu$",
         "extendedAttribute": "JavaAnnotation=\"org.jetbrains.annotations.ApiStatus.Experimental\""
       }
-    },...
+    },
+...
 ```
 
 In the case of WebGPU, there are a number of developer affordances that can be added that will greatly improve the usability of the API. Akasha has already defined a synthetic enum type named `RenderContextType` that enables auto-completion and documentation when creating contexts using the `HTMLCanvasElement.getContext(...)` method and the `RenderingContext` provided by the `HTML Living Standard` specification does not yet include the WebGPU rendering context.
