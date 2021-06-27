@@ -56,6 +56,32 @@ GPULoadOpOrGPUStencilValueUnion=.gpu.GPULoadOpOrGPUStencilValueUnion
 ...
 ```
 
+This particular web specification is experimental and in developer trial mode and thus not enabled by default in the major browsers. As such it is useful to indicate this as part of the generated API. The Jetbrains IDE annotations are already present in the generated code so it is trivial to mark a method or type with having an `"Experimental"` api by adding the annotation `@ApiStatus.Experimental` which makes various inspections available within the IDE. This is done via a transform such as the following which can be added to `data/pipelines/base.json`.
+
+```
+...
+    {
+      "name": "AddExtendedAttribute",
+      "description": "Mark the WebGPU types as experimental",
+      "sourceSelector": "name=webgpu",
+      "config": {
+        "namePattern": "^.*$",
+        "extendedAttribute": "JavaAnnotation=\"org.jetbrains.annotations.ApiStatus.Experimental\""
+      }
+    },
+    {
+      "name": "AddExtendedAttributeToMember",
+      "description": "Mark the WebGPU entry point as experimental",
+      "sourceSelector": "name=webgpu",
+      "config": {
+        "expectedAddCount": 1,
+        "elementNamePattern": "^NavigatorGPU$",
+        "memberNamePattern": "^gpu$",
+        "extendedAttribute": "JavaAnnotation=\"org.jetbrains.annotations.ApiStatus.Experimental\""
+      }
+    },...
+```
+
 It is also possible that a particular specifications usability can be improved by adding additional typing (i.e. explicitly creating enums or "const enums" for collections of values). WebGPU is one such API but that will be left as an exercise for the reader. Unfortunately the transformers in the pipeline stage are not documented and it may be necessary to consult the underlying source for a particular transformer.
 
 Once all the modifications have been made it is useful to compare the new version of the source with the old version of the source. To do this you can run the buildr command `bundle exec buildr source:commit TEST=no GWT=no` and then changing into the directory `target/remote_repository` and inspecting the previous commit. This prior commit will contain all the differences introduced by this change.
